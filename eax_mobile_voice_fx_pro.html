@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b10">
+<title>EAX Mobile Voice FX</title>
+<style>
+:root{--bg:#090b10;--panel:#141923;--panel2:#1b2330;--line:#354253;--cyan:#5bd6e8;--text:#f5f7fb;--muted:#9ba8b8;--red:#f06470}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2634 0,#090b10 58%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh;padding:18px 14px 28px}
+main{max-width:560px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 18px}.brand{font-weight:900;font-size:22px;letter-spacing:1px}.brand span{color:var(--cyan)}.status{font-size:12px;color:var(--muted);background:#18212c;padding:8px 11px;border:1px solid var(--line);border-radius:30px}
+.card{background:linear-gradient(145deg,#18202b,#111720);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0005}
+h2{font-size:15px;margin:0 0 13px;color:#dce6ef}.sub{font-size:12px;color:var(--muted);line-height:1.6;margin-top:7px}
+.row{display:flex;gap:9px}.btn{border:1px solid #506174;background:#202b39;color:white;border-radius:14px;padding:13px 12px;font-weight:800;font-size:14px;flex:1;min-height:48px;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#167e91,#245c86);border-color:#63d8e8}.btn.stop{background:#45232b;border-color:#a64c59}.btn:active{transform:scale(.98)}.btn.active{outline:2px solid var(--cyan);background:#174353}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.preset{background:#202936;border:1px solid #435164;border-radius:14px;color:#eef5fa;padding:13px 8px;font-weight:700;min-height:57px}.preset small{display:block;color:#9eb0c0;font-weight:500;margin-top:4px}.preset.active{border:1px solid var(--cyan);background:#153946;box-shadow:0 0 0 1px #2f8190 inset}
+label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#d8e0e9;margin:17px 0 7px}output{color:var(--cyan);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
+.switchline{display:flex;align-items:center;justify-content:space-between;padding:9px 0;color:#e4ebf2;font-size:14px}.switch{width:52px;height:30px;appearance:none;background:#384451;border-radius:30px;position:relative;outline:none;transition:.2s}.switch:checked{background:#16879a}.switch:before{content:"";position:absolute;width:24px;height:24px;background:white;border-radius:50%;top:3px;right:3px;transition:.2s}.switch:checked:before{right:25px}
+.meter{height:9px;background:#27313e;border-radius:20px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ca4b7,#8be7ed);transition:width .08s}
+.notice{font-size:12px;line-height:1.65;color:#bdc9d5;background:#111923;border:1px solid #354253;border-radius:13px;padding:11px;margin-top:12px}.footer{text-align:center;color:#778596;font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">EAX <span>VOICE FX</span></div><div class="status" id="status">● غير متصل</div></div>
+ <section class="card">
+  <h2>التحكم بالمايك والصوت</h2>
+  <div class="row"><button class="btn primary" id="start">تشغيل المايك</button><button class="btn stop" id="stop" disabled>إيقاف الكل</button></div>
+  <div class="switchline"><span>سماع صوتي من سماعة الجوال</span><input class="switch" id="monitor" type="checkbox"></div>
+  <div class="switchline"><span>تفعيل المؤثرات</span><input class="switch" id="fx" type="checkbox" checked></div>
+  <div class="meter"><i id="meter"></i></div>
+  <div class="sub" id="hint">اضغط تشغيل المايك ثم وافق على إذن الميكروفون. فعّل السماع لتسمع صوتك.</div>
+ </section>
+ <section class="card">
+  <h2>اختار نوع الصدى</h2>
+  <div class="grid">
+   <button class="preset active" data-preset="cave">كهف عميق<small>صدى قوي وطويل</small></button>
+   <button class="preset" data-preset="hall">قاعة ضخمة<small>ارتداد واسع</small></button>
+   <button class="preset" data-preset="room">غرفة<small>صدى متوسط وطبيعي</small></button>
+   <button class="preset" data-preset="echo">Echo متكرر<small>تكرار واضح للصوت</small></button>
+   <button class="preset" data-preset="space">فضائي<small>صدى طويل وناعم</small></button>
+   <button class="preset" data-preset="radio">راديو<small>صوت ضيق ومفلتر</small></button>
+  </div>
+  <label>قوة الصدى <output id="wetVal">75%</output></label><input id="wet" type="range" min="0" max="100" value="75">
+  <label>مدة الصدى <output id="decayVal">75%</output></label><input id="decay" type="range" min="10" max="100" value="75">
+  <label>تكرار Echo <output id="echoVal">45%</output></label><input id="echo" type="range" min="0" max="90" value="45">
+ </section>
+ <section class="card">
+  <h2>مستوى الصوت</h2>
+  <label>صوت السماع <output id="volVal">35%</output></label><input id="vol" type="range" min="0" max="70" value="35">
+  <label>وضوح المايك <output id="clarityVal">55%</output></label><input id="clarity" type="range" min="0" max="100" value="55">
+  <div class="notice">تنبيه: تشغيل المايك والسماع من سماعة الجوال معًا قد يسبب صفيرًا أو تكرارًا مزعجًا بسبب رجوع صوت السماعة إلى المايك. ابدأ بصوت منخفض وأبعد الجوال عن وجهك. لا ترفع الصوت فجأة.</div>
+ </section>
+ <div class="footer">EAX MOBILE • LIVE AUDIO EFFECTS • تجربة متصفح</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let stream=null,ctx=null,source=null,low=null,high=null,comp=null,dry=null,wetGain=null,master=null,delay=null,feedback=null,convolver=null,analyser=null,raf=0,selected='cave';
+const presets={
+ cave:{decay:8.5,wet:.86,delay:.42,fb:.48,low:170,high:6500},
+ hall:{decay:5.8,wet:.72,delay:.25,fb:.34,low:120,high:8500},
+ room:{decay:2.1,wet:.42,delay:.12,fb:.18,low:100,high:10000},
+ echo:{decay:3.8,wet:.48,delay:.62,fb:.68,low:130,high:7200},
+ space:{decay:10,wet:.88,delay:.8,fb:.58,low:90,high:5200},
+ radio:{decay:1.1,wet:.18,delay:.05,fb:.08,low:500,high:2800}
+};
+function impulse(seconds){
+ const rate=ctx.sampleRate,len=Math.floor(rate*seconds),buf=ctx.createBuffer(2,len,rate);
+ for(let ch=0;ch<2;ch++){let d=buf.getChannelData(ch);for(let i=0;i<len;i++){let fade=Math.pow(1-i/len,2.4);d[i]=(Math.random()*2-1)*fade*(.65+.35*Math.sin(i/rate*37));}}
+ return buf;
+}
+function build(){
+ source=ctx.createMediaStreamSource(stream);
+ low=ctx.createBiquadFilter();low.type='highpass';low.frequency.value=130;
+ high=ctx.createBiquadFilter();high.type='lowpass';high.frequency.value=7000;
+ comp=ctx.createDynamicsCompressor();comp.threshold.value=-24;comp.knee.value=22;comp.ratio.value=3;comp.attack.value=.008;comp.release.value=.22;
+ dry=ctx.createGain();wetGain=ctx.createGain();master=ctx.createGain();
+ convolver=ctx.createConvolver();delay=ctx.createDelay(1.5);feedback=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=256;
+ source.connect(low);low.connect(high);high.connect(comp);comp.connect(dry);comp.connect(convolver);comp.connect(delay);
+ convolver.connect(wetGain);delay.connect(wetGain);delay.connect(feedback);feedback.connect(delay);
+ dry.connect(master);wetGain.connect(master);master.connect(analyser);analyser.connect(ctx.destination);
+ convolver.buffer=impulse(8);dry.gain.value=.55;master.gain.value=.35;
+ applyPreset(selected);applyControls();meterLoop();
+}
+function applyPreset(name){
+ selected=name;let p=presets[name];if(!ctx)return;
+ convolver.buffer=impulse(p.decay);delay.delayTime.value=p.delay;feedback.gain.value=p.fb;
+ low.frequency.value=p.low;high.frequency.value=p.high;
+ document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));
+ applyControls();
+}
+function applyControls(){
+ if(!ctx)return;
+ let enabled=$('fx').checked,wet=+$('wet').value/100,vol=+$('vol').value/100,clarity=+$('clarity').value/100;
+ dry.gain.setTargetAtTime(enabled?.55:.95,ctx.currentTime,.04);
+ wetGain.gain.setTargetAtTime(enabled?wet*1.25:0,ctx.currentTime,.04);
+ master.gain.setTargetAtTime($('monitor').checked?vol:0,ctx.currentTime,.05);
+ high.frequency.setTargetAtTime(2200+clarity*7800,ctx.currentTime,.05);
+ low.frequency.setTargetAtTime(260-clarity*160,ctx.currentTime,.05);
+ let p=presets[selected];feedback.gain.setTargetAtTime(Math.min(.82,p.fb*(+$('echo').value/45)),ctx.currentTime,.05);
+ delay.delayTime.setTargetAtTime(Math.max(.04,p.delay*(+$('echo').value/45)),ctx.currentTime,.05);
+}
+function meterLoop(){
+ cancelAnimationFrame(raf);let data=new Uint8Array(analyser.frequencyBinCount);
+ const tick=()=>{if(!ctx)return;analyser.getByteFrequencyData(data);let v=data.reduce((a,b)=>a+b,0)/data.length;$('meter').style.width=Math.min(100,v*1.7)+'%';raf=requestAnimationFrame(tick)};tick();
+}
+async function start(){
+ try{
+  if(stream)return;
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('المتصفح لا يسمح بالمايك هنا. افتح الصفحة من Safari عبر HTTPS.');
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true},video:false});
+  ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();build();
+  $('status').textContent='● المايك يعمل';$('status').style.color='#7be2a7';$('start').disabled=true;$('stop').disabled=false;$('hint').textContent='المايك يعمل. فعّل زر السماع لتسمع صوتك من الجوال.';
+ }catch(e){$('status').textContent='● تعذّر التشغيل';$('hint').textContent=e.message||'لم يتم السماح بالمايك. راجع إذن الميكروفون في إعدادات Safari.';if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+}
+function stop(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ if(ctx){cancelAnimationFrame(raf);ctx.close();ctx=null;}
+ $('monitor').checked=false;$('status').textContent='● غير متصل';$('status').style.color='';$('start').disabled=false;$('stop').disabled=true;$('meter').style.width='0%';$('hint').textContent='تم إيقاف المايك والصوت.';
+}
+$('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
+$('monitor').addEventListener('change',()=>{if(!ctx){$('monitor').checked=false;$('hint').textContent='شغّل المايك أولًا.';return;}applyControls();$('hint').textContent=$('monitor').checked?'السماع مفعّل — خفّض الصوت إذا ظهر صفير.':'السماع متوقف؛ المايك ما زال يعمل.';});
+$('fx').addEventListener('change',applyControls);
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.preset)));
+[['wet','wetVal','%'],['decay','decayVal','%'],['echo','echoVal','%'],['vol','volVal','%'],['clarity','clarityVal','%']].forEach(([id,out,suffix])=>$(id).addEventListener('input',()=>{$(out).textContent=$(id).value+suffix;applyControls();}));
+$('monitor').checked=false;
+addEventListener('pagehide',stop);
+})();
+</script>
+</body></html>
